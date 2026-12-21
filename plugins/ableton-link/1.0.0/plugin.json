@@ -1,0 +1,92 @@
+{
+  "id": "ableton-link",
+  "name": "Ableton Link",
+  "version": "1.0.0",
+  "api_version": "2.2",
+  "entry": "plugin.py",
+  "description": "Follow an Ableton Link session: Play starts the track on the next bar at the session tempo (half and double time allowed), and small rate trims keep it on the grid. Shows Link tempo, peers and position as bar.beat.phase and HH:MM:SS:FF, plus a Link rate column and the link_fit search field. Needs Carabiner (github.com/Deep-Symmetry/carabiner) running on this computer; connects to 127.0.0.1 only.",
+  "permissions": {
+    "read_library": true,
+    "write_tags": false,
+    "network": true,
+    "control_player": true
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "follow": {
+        "type": "boolean",
+        "title": "Follow Link",
+        "description": "Start on the next Link bar at the session tempo. Also switched from Tools → Plugins → Ableton Link.",
+        "default": true
+      },
+      "host": {
+        "type": "string",
+        "title": "Carabiner host",
+        "description": "127.0.0.1 or localhost: Carabiner only accepts local connections.",
+        "enum": ["127.0.0.1", "localhost"],
+        "default": "127.0.0.1"
+      },
+      "port": {
+        "type": "integer",
+        "title": "Carabiner port",
+        "description": "Carabiner's --port (17000 unless you changed it).",
+        "minimum": 1,
+        "maximum": 65535,
+        "default": 17000
+      },
+      "quantum": {
+        "type": "integer",
+        "title": "Beats per bar (quantum)",
+        "description": "Use the same quantum as the other Link apps (4 in most sets).",
+        "minimum": 1,
+        "maximum": 16,
+        "default": 4
+      },
+      "max_rate_change": {
+        "type": "integer",
+        "title": "Largest tempo change (%)",
+        "description": "A track further than this from the session tempo (after half or double time) starts on the bar at its own tempo.",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 16
+      },
+      "keep_pitch": {
+        "type": "boolean",
+        "title": "Keep pitch",
+        "description": "Keep the key while the tempo changes, where the audio backend can.",
+        "default": true
+      },
+      "latency_ms": {
+        "type": "integer",
+        "title": "Output latency (ms)",
+        "description": "How late this computer's audio is heard. Raise it until the kick lands with the other Link apps.",
+        "minimum": 0,
+        "maximum": 500,
+        "default": 0
+      },
+      "grid_offset_ms": {
+        "type": "integer",
+        "title": "First downbeat (ms)",
+        "description": "Where beat 1 of a track falls (0 for most DJ tracks). Starts snap to the track's bars from here.",
+        "minimum": 0,
+        "maximum": 10000,
+        "default": 0
+      },
+      "drift_seek_ms": {
+        "type": "integer",
+        "title": "Re-sync by seeking above (ms)",
+        "description": "A smaller drift is corrected with tiny tempo trims.",
+        "minimum": 40,
+        "maximum": 1000,
+        "default": 120
+      },
+      "fps": {
+        "type": "integer",
+        "title": "Timecode frames per second",
+        "enum": [24, 25, 30],
+        "default": 25
+      }
+    }
+  }
+}

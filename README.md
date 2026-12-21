@@ -19,11 +19,16 @@ index.json                       t8k.plugin_index/1 (schema/plugin_index.v1.sche
 index.json.sig                   ed25519 signature of index.json (operator only; not in this seed)
 plugins/<id>/listing.json        author, homepage, tags, per version: min_app_version, changelog
 plugins/<id>/<version>/          exactly the files that get installed (plugin.json and code)
+plugins/<id>/_tests/             optional tests, run by CI, never installed (folders starting with _ are skipped)
 schema/                          copy of contracts/plugin_index.v1.schema.json from T8Kompanion
 tools/check_index.py             the CI check (schema, pinned sha256, folder rules)
 ```
 
 `.gitattributes` turns off line-ending conversion: files are pinned byte for byte.
+
+**Ableton Link** 1.0.0 (`ableton-link`, plugins API 2.2, app 0.13.0+) follows a Link session through
+Carabiner. Its version asks for `control_player`, a permission apps before 0.13.0 don't know: they
+refuse the whole index if it lists it, so rebuild the index with it only once every machine runs 0.13.0.
 
 Seed plugins: **Traktor Pro** 1.1.0 (`traktor`), **Example plugin (v2)** 1.0.0 (`t8k-example-v2`) and
 **Export selection to CSV (example)** 1.0.0 (`t8k-example-csv`). They are listed unreviewed until the
