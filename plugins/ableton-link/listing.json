@@ -1,0 +1,8 @@
+{
+ "author": "komposing",
+ "homepage": "https://github.com/komposing/T8Kompanion-plugins/tree/main/plugins/ableton-link",
+ "tags": ["ableton-link", "sync", "tempo", "dj", "player"],
+ "versions": {
+  "1.0.0": {"min_app_version": "0.13.0", "changelog": "1.0.0 (plugins API 2.2, app 0.13.0): Follow Link through Carabiner. Play starts on the next Link bar at the session tempo (half and double time allowed), drift held with small rate trims or a seek. Readouts: tempo, peers, bar.beat.phase and HH:MM:SS:FF. Link rate column and link_fit search field."}
+ }
+}

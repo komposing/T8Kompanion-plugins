@@ -38,13 +38,14 @@
                 "reviewed_at": {"type": "string", "maxLength": 40},
                 "permissions": {
                   "type": "object",
-                  "additionalProperties": false,
-                  "description": "Copy of the version's plugin.json permissions; the app refuses a download whose manifest differs.",
+                  "additionalProperties": {"type": "boolean"},
+                  "description": "Copy of the version's plugin.json permissions; the app refuses a download whose manifest differs. Permissions a newer app adds (true/false) are allowed: since app 0.13.0 a version asking for one this app does not know is listed but not installable (apps before 0.13.0 refuse the whole index).",
                   "properties": {
                     "read_library": {"type": "boolean"},
                     "write_tags": {"type": "boolean"},
                     "network": {"type": "boolean"},
-                    "filesystem": {"type": "array", "items": {"type": "string", "minLength": 1}}
+                    "filesystem": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                    "control_player": {"type": "boolean"}
                   }
                 },
                 "files": {
