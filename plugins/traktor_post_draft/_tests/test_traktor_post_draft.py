@@ -190,3 +190,26 @@ def test_row_action(home):
     pl.register(api)
     assert api.row_actions["draft_selection"](["/m/a.mp3", "/m/b.mp3"]) == "Draft ready for 2 track(s)"
     assert api.dialogs[-1][1].endswith("- Bee - Second (TR-Hi)")
+
+
+def test_loads_without_xml_etree(monkeypatch):
+    """The frozen app bundles xml.parsers.expat but not xml.etree (0.1.0 failed: No module named xml.etree)."""
+    import builtins
+    real_import = builtins.__import__
+
+    def guarded(name, *a, **kw):
+        if name == "xml.etree" or name.startswith("xml.etree."):
+            raise ModuleNotFoundError("No module named 'xml.etree'")
+        return real_import(name, *a, **kw)
+    for m in [m for m in sys.modules if m.startswith("xml.etree")]:
+        monkeypatch.delitem(sys.modules, m)
+    monkeypatch.setattr(builtins, "__import__", guarded)
+    pl = load_plugin()
+    assert pl.parse_history(HISTORY) == [("Ay", "First"), ("Bee", "Second"), ("Cee", "Third")]
+
+
+def test_dtd_and_entities_are_refused():
+    pl = load_plugin()
+    bomb = (b'<?xml version="1.0"?><!DOCTYPE NML [<!ENTITY a "aaaaaaaaaa">]>'
+            b'<NML><COLLECTION><ENTRY ARTIST="&a;" TITLE="t"/></COLLECTION></NML>')
+    assert pl.parse_history(bomb) == []
