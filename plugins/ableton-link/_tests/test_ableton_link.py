@@ -463,3 +463,30 @@ def test_readouts_column_dialog_and_registration():
     assert "Ableton Link plugin" in api.integration()["facts"]
     mod.unregister(api)
     assert client.stopped == 1 and api.player.gate is None and mod._follower is None
+
+
+def test_badge_text_states_and_app_without_badges():
+    mod = load_plugin()
+    f, api, client, clock = _follower(mod)
+    sent = []
+    api.player.set_badge = lambda text, state="ok", tooltip="", on_click=None: sent.append((text, state))
+    f.update_badge()
+    clock.t = 1000.0
+    text, state = sent[-1]
+    assert state == "ok" and text.startswith("LINK 128.00 · ") and text.count(".") == 2   # tempo · bar.beat
+    f.update_badge()
+    assert len(sent) == 1                                     # unchanged: not sent again
+    f.gate(0, "/a.mp3")
+    api.player._state = "playing"
+    f.update_badge()
+    assert sent[-1][0].endswith("+3.2%")                      # following: the rate shows
+    f.set_following(False)
+    assert sent[-1][1] == "off" and sent[-1][0].endswith("· off")
+    client.st.clock_ready = False
+    f.update_badge()
+    assert sent[-1] == ("LINK …", "warn")
+    client.st.connected = False
+    f.update_badge()
+    assert sent[-1] == ("LINK ✕", "warn")
+    del api.player.set_badge                                  # app 0.13.0: no badge, no error
+    f.update_badge(force=True)

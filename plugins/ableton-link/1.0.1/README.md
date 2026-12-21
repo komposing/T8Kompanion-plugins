@@ -13,6 +13,8 @@ Follows an [Ableton Link](https://www.ableton.com/link/) session from the Tagger
 
 ## Readouts
 
+**In the player bar** (app 0.13.1 or later): a badge next to the time, e.g. `LINK 125.00 · 17.3 · +4.2%` (session tempo, bar.beat, and the rate while following). Green while following, grey with Follow off, amber while it's connecting or lining up with Link. Hover for details; tap for the dialog.
+
 Tools → Plugins → **Ableton Link…** opens a dialog. **Refresh** updates it, and it also has **Follow on/off** and **Reconnect**.
 
 | Readout | Meaning |

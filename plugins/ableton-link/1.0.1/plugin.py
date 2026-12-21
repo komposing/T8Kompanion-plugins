@@ -68,6 +68,9 @@ class LinkFollower:
         self._stop = threading.Event()
         self._ticker: threading.Thread | None = None
         self._last_bpm = 0.0
+        self.on_badge_click = None  # set by register: opens the dialog
+        self._badge_sent = None
+        self._badge_ticks = 0
 
     # settings
     def s(self, key, default=None):
@@ -126,6 +129,7 @@ class LinkFollower:
             if not on and self.anchor is not None:
                 self.anchor = None
                 self._safe(lambda: self.api.player.set_rate(1.0))
+        self._safe(lambda: self.update_badge(force=True))
         return "Following Link" if on else "Not following Link (rate back to 1.0)"
 
     def _safe(self, fn):
@@ -190,6 +194,40 @@ class LinkFollower:
                 self.tick()
             except Exception:
                 self.api.log.exception("follow tick failed")
+            self._badge_ticks += 1
+            if self._badge_ticks % 4 == 0:                    # the badge: at most 5 updates a second
+                try:
+                    self.update_badge()
+                except Exception:
+                    self.api.log.exception("badge update failed")
+
+    def badge(self):
+        """(text, state, tooltip) for the player bar (app 0.13.1+)."""
+        st = self.link()
+        if not st.connected:
+            return "LINK ✕", "warn", (st.error or "Not connected to Carabiner") + " · tap for details"
+        if not st.ready:
+            return "LINK …", "warn", "Connected to Carabiner, lining up the clocks and bars"
+        r = self.readouts()
+        pos = r["position"].rsplit(".", 1)[0]                   # bar.beat (the phase moves too fast)
+        if not self.following:
+            return f"LINK {st.bpm:.2f} · {pos} · off", "off", "Follow Link is off · tap for details"
+        a = self.anchor
+        if a and a["bpm"] and self.api.player.state() == "playing":
+            text = f"LINK {st.bpm:.2f} · {pos} · {(self.api.player.rate() - 1) * 100:+.1f}%"
+        else:
+            text = f"LINK {st.bpm:.2f} · {pos}"
+        tip = (f"{st.bpm:.2f} BPM · {st.peers} peer(s) · {r['position']} · {r['timecode']}"
+               + (f" · {self.note}" if self.note else "") + " · tap for details")
+        return text, "ok", tip
+
+    def update_badge(self, force: bool = False) -> None:
+        if not hasattr(self.api.player, "set_badge"):          # app 0.13.0 has no badge
+            return
+        b = self.badge()
+        if b != self._badge_sent or force:
+            self._badge_sent = b
+            self.api.player.set_badge(b[0], b[1], tooltip=b[2], on_click=self.on_badge_click)
 
     def tick(self):
         """One drift step: returns ("seek", ms), ("rate", r), ("stop", reason) or None."""
@@ -324,7 +362,9 @@ def register(api):
     api.on("player_state", f.on_state)
     api.on("player_track", f.on_track)
     api.player.set_start_gate(f.gate)
+    f.on_badge_click = show
     f.start()
+    f._safe(lambda: f.update_badge(force=True))
 
 
 def unregister(api):
@@ -333,3 +373,5 @@ def unregister(api):
         _follower.stop()
         _follower = None
     api.player.set_start_gate(None)
+    if hasattr(api.player, "set_badge"):
+        api.player.set_badge(None)
