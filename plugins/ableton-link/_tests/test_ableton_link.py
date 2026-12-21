@@ -13,7 +13,9 @@ import time
 
 import pytest
 
-VDIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "1.0.0")
+_PDIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VDIR = os.path.join(_PDIR, max((d for d in os.listdir(_PDIR) if d[0].isdigit()),   # the newest version
+                               key=lambda v: tuple(int(x) for x in v.split("."))))
 sys.path.insert(0, VDIR)
 import timing as tm  # noqa: E402
 import carabiner as cb  # noqa: E402
@@ -80,14 +82,67 @@ def test_snap_start_and_expected_position():
     assert tm.expected_position(4000, 8.0, 10.0, 120) == 4000 + bar / 2
 
 
-def test_drift_control():
-    d = tm.DriftControl(deadband_ms=8, seek_ms=120, gain_per_s=0.5, max_trim=0.02, smooth=1.0)
-    assert d.step(1000, 1003, 1.03) == ("rate", 1.03)             # inside the dead band
-    kind, r = d.step(1000, 1040, 1.0)                             # 40 ms ahead: slow down
-    assert kind == "rate" and r == pytest.approx(1 - 0.02)
-    kind, r = d.step(1000, 990, 1.0)                              # 10 ms behind: speed up a little
-    assert kind == "rate" and r == pytest.approx(1.005)
-    assert d.step(1000, 1200, 1.0) == ("seek", 1000)
+def test_drift_control_judges_each_second_by_the_median():
+    d = tm.DriftControl(cooldown_s=0, interval_s=1.0)
+    d.reset(0.0)
+    t = 0.0
+
+    def second(errors):
+        nonlocal t
+        out = None
+        for e in errors:
+            t += 1.0 / len(errors)
+            out = d.step_at(t, 1000, 1000 + e, 1.03) or out
+        return out
+    assert second([5, -12, 15, -15, 3] * 4) is None             # jitter inside the dead band: nothing
+    kind, r = second([40, 55, -10, 45, 50] * 4)                   # median 45 ms ahead: one slower trim
+    assert kind == "rate" and r < 1.03 and r >= 1.03 * 0.99
+    acts = []
+    for _ in range(3):                                            # far off: a seek only after two checks
+        for e in [400, 410, 390, 405, 395] * 4:
+            t += 0.05
+            a = d.step_at(t, 1000, 1000 + e, 1.03)
+            if a:
+                acts.append((round(t, 2), a))
+    assert [a for _, a in acts] == [("seek", 1000)] and acts[0][0] >= 4.0
+    assert d.trim == 0.0 and d.target(1.03) == 1.03                 # the seek releases the trim
+
+
+def test_drift_control_stays_quiet_under_windows_clock_jitter():
+    import random
+    rnd = random.Random(7)
+    for jitter, limit in ((2, 2), (16, 2), (30, 12)):              # ±16 ms is Windows' clock step
+        d = tm.DriftControl()
+        d.reset(0.0)
+        rate = base = 1.03
+        changes = seeks = 0
+        err = 0.0
+        for i in range(1, 1201):                                  # 60 s of 50 ms ticks
+            e = err + rnd.uniform(-jitter, jitter) + rnd.choice([0, 0, 0, 15.6, -15.6])
+            act = d.step_at(i * 0.05, 0, e, base)
+            if act and act[0] == "seek":
+                seeks += 1
+                err = 0.0
+            elif act:
+                changes += 1
+                rate = act[1]
+            err += (rate / base - 1) * 50
+        assert changes <= limit and seeks == 0, (jitter, changes, seeks)   # 1.0.0: 100-630 a minute
+
+
+def test_drift_control_corrects_a_real_drift():
+    d = tm.DriftControl()
+    d.reset(0.0)
+    rate = base = 1.0
+    err = 60.0                                                    # 60 ms ahead, plus a real 0.3% drift
+    changes = 0
+    for i in range(1, 2401):
+        act = d.step_at(i * 0.05, 0, err, base)
+        if act and act[0] == "rate":
+            changes += 1
+            rate = act[1]
+        err += (rate / base - 1 + 0.003) * 50
+    assert abs(err) < 40 and changes <= 15
 
 
 # carabiner -------------------------------------------------------------------------------------------
@@ -344,24 +399,35 @@ def test_gate_with_latency_out_of_range_no_bpm_not_ready_and_off():
     assert f.gate(0, "/a.mp3") is None
 
 
-def test_tick_trims_seeks_and_stops_when_the_tempo_leaves_the_range():
+def test_tick_waits_out_the_start_then_corrects_and_stops_out_of_range():
     mod = load_plugin()
     f, api, client, clock = _follower(mod)
     g = f.gate(0, "/a.mp3")
     api.player._state = "playing"
     clock.t = g["at"] - 0.01
     assert f.tick() is None                                         # before the start bar
-    clock.t = g["at"] + 2.0                                         # 2 s later: 128/60*2 beats
-    exp = tm.expected_position(0, f.anchor["beat"], client.st.timeline().beat_at(clock.t * 1e6), 124)
-    api.player._pos = exp + 300
-    assert f.tick() == ("seek", int(exp))
-    api.player._pos = int(exp) + 30
-    kind, r = f.tick()
-    assert kind == "rate" and r < 128 / 124                          # ahead: a touch slower
-    _set_bpm(client, clock, 130.0)                                   # still within 16%
-    kind, r = f.tick()
-    assert kind == "rate" and f.anchor["rate"] == pytest.approx(130 / 124)
-    _set_bpm(client, clock, 150.0)                                   # 21% off now
+    tl = client.st.timeline
+
+    def run(seconds, offset_ms):
+        out = []
+        for _ in range(int(seconds / 0.05)):
+            clock.t += 0.05
+            exp = tm.expected_position(0, f.anchor["beat"], tl().beat_at(clock.t * 1e6), 124)
+            api.player._pos = exp + offset_ms
+            r = f.tick()
+            if r:
+                out.append(r[0])
+        return out
+    assert run(2.5, 300) == []                                      # settling after the start: quiet
+    assert run(5, 300) == ["seek"]                                  # 300 ms off two checks running: one seek
+    calls = len(api.player.calls)
+    assert run(3, 5) == [] and len(api.player.calls) == calls       # on the grid: no player calls at all
+    acts = run(4.5, 50)
+    assert 1 <= acts.count("rate") <= 2                             # ahead: a trim or two, not one per tick
+    _set_bpm(client, clock, 130.0)                                  # still within 16%
+    f.tick()
+    assert f.anchor["rate"] == pytest.approx(130 / 124)
+    _set_bpm(client, clock, 150.0)                                  # 21% off now
     kind, why = f.tick()
     assert kind == "stop" and f.anchor is None and api.player.calls[-1] == ("rate", 1.0)
     f.gate(0, "/a.mp3")
