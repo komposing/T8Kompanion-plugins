@@ -1,6 +1,6 @@
 {
  "protocol": "t8k.plugin_index/1",
- "generated_at": "2026-12-21T10:50:11Z",
+ "generated_at": "2026-12-21T12:37:30Z",
  "plugins": [
   {
    "id": "ableton-link",
@@ -60,6 +60,54 @@
      ],
      "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/ableton-link/1.0.0",
      "changelog": "1.0.0 (plugins API 2.2, app 0.13.0): Follow Link through Carabiner. Play starts on the next Link bar at the session tempo (half and double time allowed), drift held with small rate trims or a seek. Readouts: tempo, peers, bar.beat.phase and HH:MM:SS:FF. Link rate column and link_fit search field.",
+     "reviewer": "Placeholder (dummy key)",
+     "reviewed_at": "2026-12-21"
+    },
+    {
+     "version": "1.0.1",
+     "api_version": "2.2",
+     "min_app_version": "0.13.0",
+     "reviewed": true,
+     "permissions": {
+      "read_library": true,
+      "write_tags": false,
+      "network": true,
+      "control_player": true
+     },
+     "files": [
+      {
+       "path": "LICENSE",
+       "sha256": "dbfc7737347cbea4c7b4c382fc4f730498e9b625699e324755265855acdbf481",
+       "size": 1245
+      },
+      {
+       "path": "README.md",
+       "sha256": "529169d9b6bc2ff7c91d26c85080dd0e28ad7369d9bf3a5aa4dc3bba56b15457",
+       "size": 3889
+      },
+      {
+       "path": "carabiner.py",
+       "sha256": "84bda1ea497b302f910d962b073cff19a4bdbadaff102c1f248e0028fce5082b",
+       "size": 10046
+      },
+      {
+       "path": "plugin.json",
+       "sha256": "d96039d66a87ec3e810c86ffd5b06f5b3370e667bcebcfa447beb7da89166018",
+       "size": 3320
+      },
+      {
+       "path": "plugin.py",
+       "sha256": "a8f9984318c7ec8c59dc70a776637c2372e1d62212c28daf00b453c32bec5dfc",
+       "size": 16572
+      },
+      {
+       "path": "timing.py",
+       "sha256": "8f6a4233902c776d955a254a004259a627991916508420011038200866fa021e",
+       "size": 9766
+      }
+     ],
+     "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/ableton-link/1.0.1",
+     "changelog": "1.0.1: fixes glitching audio and a wobbly tempo while following. The drift is now judged every 2 seconds from the median of the readings (clock jitter cancels out); trims come in 0.1% steps up to ±1%, only when needed, and are held while the track stays on the grid; a seek needs a large drift in two checks in a row. 1.0.0 changed the rate up to 20 times a second. The dialog shows the drift and the rate changes. New: with app 0.13.1 or later, a badge in the player bar shows tempo, bar.beat and rate (green following, grey off, amber connecting); tap it for the dialog.",
      "reviewer": "Placeholder (dummy key)",
      "reviewed_at": "2026-12-21"
     }
