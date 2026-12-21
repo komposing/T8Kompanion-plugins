@@ -1,7 +1,71 @@
 {
  "protocol": "t8k.plugin_index/1",
- "generated_at": "2026-12-21T00:00:00Z",
+ "generated_at": "2026-12-21T10:50:11Z",
  "plugins": [
+  {
+   "id": "ableton-link",
+   "name": "Ableton Link",
+   "description": "Follow an Ableton Link session: Play starts the track on the next bar at the session tempo (half and double time allowed), and small rate trims keep it on the grid. Shows Link tempo, peers and position as bar.beat.phase and HH:MM:SS:FF, plus a Link rate column and the link_fit search field. Needs Carabiner (github.com/Deep-Symmetry/carabiner) running on this computer; connects to 127.0.0.1 only.",
+   "author": "komposing",
+   "tags": [
+    "ableton-link",
+    "sync",
+    "tempo",
+    "dj",
+    "player"
+   ],
+   "versions": [
+    {
+     "version": "1.0.0",
+     "api_version": "2.2",
+     "min_app_version": "0.13.0",
+     "reviewed": true,
+     "permissions": {
+      "read_library": true,
+      "write_tags": false,
+      "network": true,
+      "control_player": true
+     },
+     "files": [
+      {
+       "path": "LICENSE",
+       "sha256": "dbfc7737347cbea4c7b4c382fc4f730498e9b625699e324755265855acdbf481",
+       "size": 1245
+      },
+      {
+       "path": "README.md",
+       "sha256": "4fb922a8d0a0431d61d14f27ad2c4d3b189d91b6583e399fe865ae17f886a864",
+       "size": 3262
+      },
+      {
+       "path": "carabiner.py",
+       "sha256": "84bda1ea497b302f910d962b073cff19a4bdbadaff102c1f248e0028fce5082b",
+       "size": 10046
+      },
+      {
+       "path": "plugin.json",
+       "sha256": "b334fac1a759bb8cabcb002f6c1d8df1f0bd9a4f16fcbcc77442d160ea900f97",
+       "size": 3227
+      },
+      {
+       "path": "plugin.py",
+       "sha256": "b3e8ad135cc13b8b37cdcc7e4c184980f7acd72d90540ea02fd5f9581f49b571",
+       "size": 13628
+      },
+      {
+       "path": "timing.py",
+       "sha256": "978259334de2045ac801d22cd086954f03a261e13d8ba5ae4daacce8dd445c49",
+       "size": 7294
+      }
+     ],
+     "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/ableton-link/1.0.0",
+     "changelog": "1.0.0 (plugins API 2.2, app 0.13.0): Follow Link through Carabiner. Play starts on the next Link bar at the session tempo (half and double time allowed), drift held with small rate trims or a seek. Readouts: tempo, peers, bar.beat.phase and HH:MM:SS:FF. Link rate column and link_fit search field.",
+     "reviewer": "Placeholder (dummy key)",
+     "reviewed_at": "2026-12-21"
+    }
+   ],
+   "homepage": "https://github.com/komposing/T8Kompanion-plugins/tree/main/plugins/ableton-link"
+  },
   {
    "id": "t8k-example-csv",
    "name": "Export selection to CSV (example)",
