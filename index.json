@@ -1,6 +1,6 @@
 {
  "protocol": "t8k.plugin_index/1",
- "generated_at": "2026-12-21T14:28:56Z",
+ "generated_at": "2026-12-21T15:21:02Z",
  "plugins": [
   {
    "id": "ableton-link",
@@ -308,6 +308,63 @@
     }
    ],
    "homepage": "https://github.com/komposing/T8Kompanion"
+  },
+  {
+   "id": "traktor_post_draft",
+   "name": "Traktor Set Post Draft",
+   "description": "Watches Traktor's recording folder; when a recording is finished, collects the session's track listing from Traktor's history and drafts a social post from artist, title, genre and comment. Draft only: nothing is posted, no network permission.",
+   "author": "komposing",
+   "tags": [
+    "traktor",
+    "social",
+    "draft",
+    "dj",
+    "recordings"
+   ],
+   "versions": [
+    {
+     "version": "0.1.0",
+     "api_version": "2.1",
+     "min_app_version": "0.10.0",
+     "reviewed": true,
+     "permissions": {
+      "read_library": true,
+      "write_tags": false,
+      "network": false,
+      "filesystem": [
+       "~/Documents/Native Instruments",
+       "~/OneDrive/Documents/Native Instruments"
+      ]
+     },
+     "files": [
+      {
+       "path": "LICENSE",
+       "sha256": "dbfc7737347cbea4c7b4c382fc4f730498e9b625699e324755265855acdbf481",
+       "size": 1245
+      },
+      {
+       "path": "README.md",
+       "sha256": "0983b39326b3bf145d15f3f66fd7ca168d9dcf36745d8dc9471a60ecc5ed8df9",
+       "size": 1722
+      },
+      {
+       "path": "plugin.json",
+       "sha256": "b4c1e2d6989a340986b4825bfb6c246de7d1a5ef82c2e9c2fae11076710ce6f0",
+       "size": 2532
+      },
+      {
+       "path": "plugin.py",
+       "sha256": "58a2cbea463d1957c2349bded5429d953b1fe3d6b83ca113e69099f1753d0c77",
+       "size": 11189
+      }
+     ],
+     "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/traktor_post_draft/0.1.0",
+     "changelog": "0.1.0 (plugins API 2.1, app 0.10.0): drafts a social post when a Traktor recording finishes, from the matching history session's tracks (play order), with genre and comment from your library as flavour. Shown in a dialog and saved in the plugin's data folder; never posts. Plugins menu: Draft post from last session, Check recordings now; row menu: Draft post from selection; declared watch job.",
+     "reviewer": "Placeholder (dummy key)",
+     "reviewed_at": "2026-12-21"
+    }
+   ],
+   "homepage": "https://github.com/komposing/T8Kompanion-plugins/tree/main/plugins/traktor_post_draft"
   }
  ]
 }
