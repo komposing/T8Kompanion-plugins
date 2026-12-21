@@ -16,7 +16,7 @@
      "version": "1.0.0",
      "api_version": "2",
      "min_app_version": "0.8.0",
-     "reviewed": false,
+     "reviewed": true,
      "permissions": {
       "read_library": true,
       "write_tags": false,
@@ -35,7 +35,9 @@
       }
      ],
      "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/t8k-example-csv/1.0.0",
-     "changelog": "1.0.0: the v1 example's Export selection to CSV as a v2 row action (writes selection.csv to the plugin's data folder)."
+     "changelog": "1.0.0: the v1 example's Export selection to CSV as a v2 row action (writes selection.csv to the plugin's data folder).",
+     "reviewer": "Placeholder (dummy key)",
+     "reviewed_at": "2026-12-21"
     }
    ],
    "homepage": "https://github.com/komposing/T8Kompanion/blob/main/docs/plugins.md"
@@ -54,7 +56,7 @@
      "version": "1.0.0",
      "api_version": "2",
      "min_app_version": "0.8.0",
-     "reviewed": false,
+     "reviewed": true,
      "permissions": {
       "read_library": true,
       "write_tags": false,
@@ -73,7 +75,9 @@
       }
      ],
      "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/t8k-example-v2/1.0.0",
-     "changelog": "1.0.0: proves every v2 extension point (row action, column, filter, search field, data source, background job, settings, event hook)."
+     "changelog": "1.0.0: proves every v2 extension point (row action, column, filter, search field, data source, background job, settings, event hook).",
+     "reviewer": "Placeholder (dummy key)",
+     "reviewed_at": "2026-12-21"
     }
    ],
    "homepage": "https://github.com/komposing/T8Kompanion/blob/main/docs/plugins.md"
@@ -94,7 +98,7 @@
      "version": "1.1.0",
      "api_version": "2.1",
      "min_app_version": "0.10.0",
-     "reviewed": false,
+     "reviewed": true,
      "permissions": {
       "read_library": true,
       "write_tags": false,
@@ -128,7 +132,9 @@
       }
      ],
      "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/traktor/1.1.0",
-     "changelog": "1.1.0 (plugins API 2.1, app 0.10.0): typed search fields (tk_bpm>=120, tk_played:last:30d, tk_key:8A), Show Traktor info in the app's dialog, columns redraw after a reload, ordered playlists (a # column), and the reload is a declared job the agent can start or cancel.\n1.0.0: playlists, history, BPM, key, rating, play count, last played and cue points from collection.nml, read-only."
+     "changelog": "1.1.0 (plugins API 2.1, app 0.10.0): typed search fields (tk_bpm>=120, tk_played:last:30d, tk_key:8A), Show Traktor info in the app's dialog, columns redraw after a reload, ordered playlists (a # column), and the reload is a declared job the agent can start or cancel.\n1.0.0: playlists, history, BPM, key, rating, play count, last played and cue points from collection.nml, read-only.",
+     "reviewer": "Placeholder (dummy key)",
+     "reviewed_at": "2026-12-21"
     }
    ],
    "homepage": "https://github.com/komposing/T8Kompanion"
