@@ -1,6 +1,6 @@
 {
  "protocol": "t8k.plugin_index/1",
- "generated_at": "2026-12-21T17:32:24Z",
+ "generated_at": "2026-12-21T18:11:54Z",
  "plugins": [
   {
    "id": "ableton-link",
@@ -401,6 +401,48 @@
      ],
      "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/traktor_post_draft/0.1.1",
      "changelog": "0.1.1: loads in the installed app. History files are now read with the XML parser the app bundles (0.1.0 used xml.etree, which the frozen app does not include, so it failed with \"No module named xml.etree\"). DTDs and entity declarations are refused. No new permissions.",
+     "reviewer": "Placeholder (dummy key)",
+     "reviewed_at": "2026-12-21"
+    },
+    {
+     "version": "0.1.2",
+     "api_version": "2.1",
+     "min_app_version": "0.10.0",
+     "reviewed": true,
+     "permissions": {
+      "read_library": true,
+      "write_tags": false,
+      "network": false,
+      "filesystem": [
+       "~/Music/Traktor/Recordings",
+       "~/Documents/Native Instruments",
+       "~/OneDrive/Documents/Native Instruments"
+      ]
+     },
+     "files": [
+      {
+       "path": "LICENSE",
+       "sha256": "dbfc7737347cbea4c7b4c382fc4f730498e9b625699e324755265855acdbf481",
+       "size": 1245
+      },
+      {
+       "path": "README.md",
+       "sha256": "99c1c45d6ac7c0a3945c71b2508d4977aee48718f9a941ca1d0e167a010ef4d0",
+       "size": 1793
+      },
+      {
+       "path": "plugin.json",
+       "sha256": "68c34d332fdc09203e1dcf2031ff2c59439c7eb8ec7b933a7d2b702abe7fe3b4",
+       "size": 2623
+      },
+      {
+       "path": "plugin.py",
+       "sha256": "c7e7b5e665d41f39555fa49fdecbdb628578fc047c871e915eb0f6a8c8d68ec3",
+       "size": 12209
+      }
+     ],
+     "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/traktor_post_draft/0.1.2",
+     "changelog": "0.1.2: reads Traktor's default recordings folder, ~/Music/Traktor/Recordings, which is now the default Recordings folder. New permission: that folder, so the update switches the plugin off until you approve it again.",
      "reviewer": "Placeholder (dummy key)",
      "reviewed_at": "2026-12-21"
     }
