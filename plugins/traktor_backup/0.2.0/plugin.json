@@ -1,0 +1,48 @@
+{
+  "id": "traktor_backup",
+  "name": "Traktor Settings Backup",
+  "version": "0.2.0",
+  "api_version": "2",
+  "entry": "plugin.py",
+  "description": "Backs up Traktor settings and controller mapping files (.tsi, append-only list, a copy per new or changed file) and custom S8 QML files (versioned on change) into the plugin's data folder. Reads only; never changes Traktor's files.",
+  "permissions": {
+    "read_library": false,
+    "write_tags": false,
+    "network": false,
+    "filesystem": [
+      "~/Documents/Native Instruments",
+      "~/OneDrive/Documents/Native Instruments",
+      "C:/Program Files/Native Instruments",
+      "/Applications/Native Instruments"
+    ]
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "midi_glob": {
+        "type": "string",
+        "title": "Mapping files (glob)",
+        "description": "Patterns for Traktor settings and mapping .tsi files, separated by ;. Empty: Documents/Native Instruments/Traktor */Settings/*.tsi (and the OneDrive copy).",
+        "default": ""
+      },
+      "qml_glob": {
+        "type": "string",
+        "title": "Custom QML files (glob)",
+        "description": "Patterns for your custom S8 QML files, separated by ;. Empty: Traktor's program folder, C:/Program Files/Native Instruments/Traktor Pro */Resources64/qml (Windows) or /Applications/Native Instruments/Traktor Pro */Traktor*.app/Contents/Resources/qml (macOS).",
+        "default": ""
+      },
+      "auto_check": {
+        "type": "boolean",
+        "title": "Check after each library scan",
+        "default": true
+      },
+      "min_interval_min": {
+        "type": "integer",
+        "title": "Minimum minutes between automatic checks",
+        "minimum": 1,
+        "maximum": 1440,
+        "default": 60
+      }
+    }
+  }
+}
