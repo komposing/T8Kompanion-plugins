@@ -110,7 +110,9 @@ ROWS = [{"path": "/m/a.mp3", "artist": "Ay", "title": "First", "genre": "DG-Mid"
 
 def _session(home, rec_name="set1.wav", age=600):
     ni = home / "Documents" / "Native Instruments"
-    rec = ni / "Traktor Recordings" / rec_name
+    rec_dir = home / "Music" / "Traktor" / "Recordings"            # Traktor's default (0.1.2 default)
+    rec_dir.mkdir(parents=True, exist_ok=True)
+    rec = rec_dir / rec_name
     rec.write_bytes(b"RIFF")
     hist = ni / "Traktor 3.11.1" / "History" / "history_2026y12m20d_22h00m00s.nml"
     hist.write_bytes(HISTORY)
@@ -213,3 +215,15 @@ def test_dtd_and_entities_are_refused():
     bomb = (b'<?xml version="1.0"?><!DOCTYPE NML [<!ENTITY a "aaaaaaaaaa">]>'
             b'<NML><COLLECTION><ENTRY ARTIST="&a;" TITLE="t"/></COLLECTION></NML>')
     assert pl.parse_history(bomb) == []
+
+
+def test_default_recordings_folder_is_traktors_music_folder(home):
+    """0.1.2: Traktor's default ~/Music/Traktor/Recordings is allowed and is the default setting."""
+    pl = load_plugin()
+    rec = home / "Music" / "Traktor" / "Recordings"
+    rec.mkdir(parents=True)
+    (rec / "2026-12-21_22h.wav").write_bytes(b"RIFF")
+    api = FakeAPI(home / "data", {})
+    assert api.settings["recordings_folder"] == "~/Music/Traktor/Recordings"
+    assert [os.path.basename(r[0]) for r in pl._recordings(api)] == ["2026-12-21_22h.wav"]
+    assert not api.allowed_path(str(home / "Music" / "Other"))

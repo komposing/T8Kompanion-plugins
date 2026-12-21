@@ -1,0 +1,81 @@
+{
+  "id": "traktor_post_draft",
+  "name": "Traktor Set Post Draft",
+  "version": "0.1.2",
+  "api_version": "2.1",
+  "entry": "plugin.py",
+  "description": "Watches Traktor's recording folder; when a recording is finished, collects the session's track listing from Traktor's history and drafts a social post from artist, title, genre and comment. Draft only: nothing is posted, no network permission.",
+  "permissions": {
+    "read_library": true,
+    "write_tags": false,
+    "network": false,
+    "filesystem": [
+      "~/Music/Traktor/Recordings",
+      "~/Documents/Native Instruments",
+      "~/OneDrive/Documents/Native Instruments"
+    ]
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "recordings_folder": {
+        "type": "string",
+        "title": "Recordings folder",
+        "description": "Folder Traktor records into (Preferences > Mix Recorder > Directory). Must be ~/Music/Traktor/Recordings or inside a Native Instruments folder.",
+        "default": "~/Music/Traktor/Recordings"
+      },
+      "history_folder": {
+        "type": "string",
+        "title": "History folder",
+        "description": "Folder with Traktor history .nml files. Empty: the newest Native Instruments/Traktor */History folder.",
+        "default": ""
+      },
+      "poll_seconds": {
+        "type": "integer",
+        "title": "Check every (s)",
+        "minimum": 5,
+        "maximum": 300,
+        "default": 20
+      },
+      "settle_seconds": {
+        "type": "integer",
+        "title": "Recording finished after unchanged for (s)",
+        "minimum": 10,
+        "maximum": 600,
+        "default": 60
+      },
+      "match_window_minutes": {
+        "type": "integer",
+        "title": "History match window (min)",
+        "description": "Max distance between the end of the recording and the history file.",
+        "minimum": 1,
+        "maximum": 240,
+        "default": 30
+      },
+      "extensions": {
+        "type": "string",
+        "title": "Recording extensions",
+        "description": "Comma separated.",
+        "default": ".wav,.mp3,.flac,.aiff"
+      },
+      "max_tracks_in_post": {
+        "type": "integer",
+        "title": "Tracks named in the post",
+        "minimum": 3,
+        "maximum": 30,
+        "default": 8
+      },
+      "hashtags": {
+        "type": "string",
+        "title": "Hashtags",
+        "default": "#djset #nowplaying"
+      },
+      "genre_phrases": {
+        "type": "string",
+        "title": "Genre phrases",
+        "description": "Optional code=phrase pairs, comma separated, e.g. DG-Mid=mid-tempo grooves.",
+        "default": ""
+      }
+    }
+  }
+}
