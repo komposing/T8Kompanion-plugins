@@ -9,6 +9,10 @@
   "recordings"
  ],
  "versions": {
+  "0.1.1": {
+   "min_app_version": "0.10.0",
+   "changelog": "0.1.1: loads in the installed app. History files are now read with the XML parser the app bundles (0.1.0 used xml.etree, which the frozen app does not include, so it failed with \"No module named xml.etree\"). DTDs and entity declarations are refused. No new permissions."
+  },
   "0.1.0": {
    "min_app_version": "0.10.0",
    "changelog": "0.1.0 (plugins API 2.1, app 0.10.0): drafts a social post when a Traktor recording finishes, from the matching history session's tracks (play order), with genre and comment from your library as flavour. Shown in a dialog and saved in the plugin's data folder; never posts. Plugins menu: Draft post from last session, Check recordings now; row menu: Draft post from selection; declared watch job."
