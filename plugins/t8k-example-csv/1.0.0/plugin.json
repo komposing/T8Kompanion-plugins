@@ -1,0 +1,9 @@
+{
+  "id": "t8k-example-csv",
+  "name": "Export selection to CSV (example)",
+  "version": "1.0.0",
+  "api_version": "2",
+  "entry": "plugin.py",
+  "description": "The v1 example plugin's CSV export as a v2 plugin: a row action that writes the selected tracks' tags to selection.csv in the plugin's data folder. Reads the library only.",
+  "permissions": {"read_library": true, "write_tags": false, "network": false}
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/komposing/T8Kompanion/main/contracts/plugin_index.v1.schema.json",
+  "title": "t8k.plugin_index/1",
+  "description": "index.json of the T8Kompanion community plugin marketplace (app 0.11.0+), published in the index repository komposing/T8Kompanion-plugins with a detached ed25519 signature index.json.sig (base64 of the 64-byte signature of index.json's exact bytes). The app installs a version only when the signature verifies against a key in marketplace.trusted_keys, the version is reviewed, and every file matches its pinned sha256 and size. Built and signed with scripts/t8k_plugin_index.py; reference: docs/marketplace.md.",
+  "type": "object",
+  "required": ["protocol", "generated_at", "plugins"],
+  "additionalProperties": false,
+  "properties": {
+    "protocol": {"const": "t8k.plugin_index/1"},
+    "generated_at": {"type": "string", "minLength": 1, "description": "UTC time the index was built, e.g. 2026-12-21T10:00:00Z."},
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "author", "versions"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$", "description": "The plugin.json id; unique in the index."},
+          "name": {"type": "string", "minLength": 1, "maxLength": 80},
+          "description": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "author": {"type": "string", "minLength": 1, "maxLength": 120},
+          "homepage": {"type": "string", "maxLength": 300, "pattern": "^(https://.+)?$"},
+          "tags": {"type": "array", "maxItems": 12, "items": {"type": "string", "minLength": 1, "maxLength": 30}},
+          "versions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["version", "api_version", "min_app_version", "reviewed", "permissions", "files", "download_base"],
+              "additionalProperties": false,
+              "properties": {
+                "version": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+){0,3}([-+][0-9A-Za-z.-]+)?$"},
+                "api_version": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$", "description": "Plugin API the version needs (its plugin.json api_version)."},
+                "min_app_version": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+){0,3}([-+][0-9A-Za-z.-]+)?$"},
+                "reviewed": {"type": "boolean", "description": "Set by the operator after review; unreviewed versions are shown greyed and cannot be installed."},
+                "reviewer": {"type": "string", "maxLength": 120},
+                "reviewed_at": {"type": "string", "maxLength": 40},
+                "permissions": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Copy of the version's plugin.json permissions; the app refuses a download whose manifest differs.",
+                  "properties": {
+                    "read_library": {"type": "boolean"},
+                    "write_tags": {"type": "boolean"},
+                    "network": {"type": "boolean"},
+                    "filesystem": {"type": "array", "items": {"type": "string", "minLength": 1}}
+                  }
+                },
+                "files": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 50,
+                  "contains": {"type": "object", "properties": {"path": {"const": "plugin.json"}}, "required": ["path"]},
+                  "items": {
+                    "type": "object",
+                    "required": ["path", "sha256", "size"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "path": {"type": "string", "maxLength": 200, "pattern": "^(?!.*(^|/)\\.\\.?(/|$))[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$", "description": "Relative path inside the plugin folder (forward slashes)."},
+                      "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                      "size": {"type": "integer", "minimum": 0, "maximum": 2097152}
+                    }
+                  }
+                },
+                "download_base": {"type": "string", "maxLength": 500, "pattern": "^https://", "description": "Each file is fetched from download_base + '/' + path."},
+                "changelog": {"type": "string", "maxLength": 10000}
+              },
+              "if": {"properties": {"reviewed": {"const": true}}},
+              "then": {"required": ["reviewer", "reviewed_at"], "properties": {"reviewer": {"minLength": 1}, "reviewed_at": {"minLength": 1}}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

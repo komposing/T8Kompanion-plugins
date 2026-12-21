@@ -1,0 +1,8 @@
+{
+ "author": "komposing",
+ "homepage": "https://github.com/komposing/T8Kompanion",
+ "tags": ["traktor", "playlists", "dj", "read-only"],
+ "versions": {
+  "1.1.0": {"min_app_version": "0.10.0", "changelog": "1.1.0 (plugins API 2.1, app 0.10.0): typed search fields (tk_bpm>=120, tk_played:last:30d, tk_key:8A), Show Traktor info in the app's dialog, columns redraw after a reload, ordered playlists (a # column), and the reload is a declared job the agent can start or cancel.\n1.0.0: playlists, history, BPM, key, rating, play count, last played and cue points from collection.nml, read-only."}
+ }
+}
