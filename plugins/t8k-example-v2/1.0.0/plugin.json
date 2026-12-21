@@ -1,0 +1,16 @@
+{
+  "id": "t8k-example-v2",
+  "name": "Example plugin (v2)",
+  "version": "1.0.0",
+  "api_version": "2",
+  "entry": "plugin.py",
+  "description": "Proves every v2 extension point: a row action, a column, a filter, a search field, a data source (fake playlists), a Tools item that runs a background job, settings and an event hook.",
+  "permissions": {"read_library": true, "write_tags": false, "network": false},
+  "settings": {
+    "type": "object",
+    "properties": {
+      "playlist_size": {"type": "integer", "title": "Playlist size", "description": "Tracks in the fake 'First tracks' playlist.", "minimum": 1, "maximum": 500, "default": 2},
+      "job_steps": {"type": "integer", "title": "Job steps", "description": "Steps the example job counts through.", "minimum": 1, "maximum": 100, "default": 5}
+    }
+  }
+}

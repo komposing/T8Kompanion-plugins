@@ -1,0 +1,61 @@
+{
+  "id": "traktor",
+  "name": "Traktor Pro",
+  "version": "1.1.0",
+  "api_version": "2.1",
+  "entry": "plugin.py",
+  "description": "Read-only: playlists, history, BPM, key, rating, play count, last played and cue points from Traktor Pro's collection.nml (and exported playlist .nml files), matched to your library tracks. Never writes to Traktor files.",
+  "permissions": {
+    "read_library": true,
+    "write_tags": false,
+    "network": false,
+    "filesystem": [
+      "~/Documents/Native Instruments",
+      "~/OneDrive/Documents/Native Instruments",
+      "~/Music"
+    ]
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "title": "collection.nml",
+        "description": "Path of Traktor's collection file. Empty: the newest Documents/Native Instruments/Traktor */collection.nml. Must be inside a Native Instruments folder or ~/Music.",
+        "default": ""
+      },
+      "extra_nml": {
+        "type": "string",
+        "title": "Extra NML files",
+        "description": "Exported playlist .nml files, separated by ; (inside a Native Instruments folder or ~/Music).",
+        "default": ""
+      },
+      "include_history": {
+        "type": "boolean",
+        "title": "Include history",
+        "description": "History playlists of the collection and the Traktor History folder's session files.",
+        "default": true
+      },
+      "history_limit": {
+        "type": "integer",
+        "title": "History sessions",
+        "description": "Newest History folder files read.",
+        "minimum": 0,
+        "maximum": 2000,
+        "default": 100
+      },
+      "mac_boot_volume": {
+        "type": "string",
+        "title": "macOS boot volume",
+        "description": "Volume name Traktor writes for the macOS start-up disk (its tracks are under /).",
+        "default": "Macintosh HD"
+      },
+      "auto_reload": {
+        "type": "boolean",
+        "title": "Reload when the collection changes",
+        "description": "Checks the NML files' modification time on each central pull and when the plugin's columns or playlists are used.",
+        "default": true
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+ "protocol": "t8k.plugin_index/1",
+ "generated_at": "2026-12-21T00:00:00Z",
+ "plugins": [
+  {
+   "id": "t8k-example-csv",
+   "name": "Export selection to CSV (example)",
+   "description": "The v1 example plugin's CSV export as a v2 plugin: a row action that writes the selected tracks' tags to selection.csv in the plugin's data folder. Reads the library only.",
+   "author": "komposing",
+   "tags": [
+    "example",
+    "export"
+   ],
+   "versions": [
+    {
+     "version": "1.0.0",
+     "api_version": "2",
+     "min_app_version": "0.8.0",
+     "reviewed": false,
+     "permissions": {
+      "read_library": true,
+      "write_tags": false,
+      "network": false
+     },
+     "files": [
+      {
+       "path": "plugin.json",
+       "sha256": "81e73c876c2c86fc64a6d15afe19b369dd62cf5cd1ee8ab70c027c7318e79a4a",
+       "size": 417
+      },
+      {
+       "path": "plugin.py",
+       "sha256": "c314a56d33c7b5044c38f7f2310df42ff567dd564fbf9f1ca48c6861b6e836b9",
+       "size": 885
+      }
+     ],
+     "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/t8k-example-csv/1.0.0",
+     "changelog": "1.0.0: the v1 example's Export selection to CSV as a v2 row action (writes selection.csv to the plugin's data folder)."
+    }
+   ],
+   "homepage": "https://github.com/komposing/T8Kompanion/blob/main/docs/plugins.md"
+  },
+  {
+   "id": "t8k-example-v2",
+   "name": "Example plugin (v2)",
+   "description": "Proves every v2 extension point: a row action, a column, a filter, a search field, a data source (fake playlists), a Tools item that runs a background job, settings and an event hook.",
+   "author": "komposing",
+   "tags": [
+    "example",
+    "developer"
+   ],
+   "versions": [
+    {
+     "version": "1.0.0",
+     "api_version": "2",
+     "min_app_version": "0.8.0",
+     "reviewed": false,
+     "permissions": {
+      "read_library": true,
+      "write_tags": false,
+      "network": false
+     },
+     "files": [
+      {
+       "path": "plugin.json",
+       "sha256": "32089d76163b693e2202b61ae84e3f32a3214c56546144b89ec25cb9e5018e15",
+       "size": 820
+      },
+      {
+       "path": "plugin.py",
+       "sha256": "90c7e9fd96ef69c021d436270ebedc3833dbdad9b8ce69d361bc1c2df9186b8e",
+       "size": 2364
+      }
+     ],
+     "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/t8k-example-v2/1.0.0",
+     "changelog": "1.0.0: proves every v2 extension point (row action, column, filter, search field, data source, background job, settings, event hook)."
+    }
+   ],
+   "homepage": "https://github.com/komposing/T8Kompanion/blob/main/docs/plugins.md"
+  },
+  {
+   "id": "traktor",
+   "name": "Traktor Pro",
+   "description": "Read-only: playlists, history, BPM, key, rating, play count, last played and cue points from Traktor Pro's collection.nml (and exported playlist .nml files), matched to your library tracks. Never writes to Traktor files.",
+   "author": "komposing",
+   "tags": [
+    "traktor",
+    "playlists",
+    "dj",
+    "read-only"
+   ],
+   "versions": [
+    {
+     "version": "1.1.0",
+     "api_version": "2.1",
+     "min_app_version": "0.10.0",
+     "reviewed": false,
+     "permissions": {
+      "read_library": true,
+      "write_tags": false,
+      "network": false,
+      "filesystem": [
+       "~/Documents/Native Instruments",
+       "~/OneDrive/Documents/Native Instruments",
+       "~/Music"
+      ]
+     },
+     "files": [
+      {
+       "path": "README.md",
+       "sha256": "303b7cec198d89acb8283ea64e7fdf67242d886747bf4c01ce0009a78923a1ef",
+       "size": 8723
+      },
+      {
+       "path": "nml.py",
+       "sha256": "0056a1b6f5b9f0395ade1a2ffb555876139d678d6bccb54a2d0ecab0d5ce8d67",
+       "size": 16533
+      },
+      {
+       "path": "plugin.json",
+       "sha256": "90e77bec0e8a1108cda8ed4d5fe1e5fadfc2c759a7faa58c699c1ad708cd6741",
+       "size": 2171
+      },
+      {
+       "path": "plugin.py",
+       "sha256": "27bb9dec463b6417a81697bc85c91199e2d4dac563a10d40fff7fb6943561030",
+       "size": 28731
+      }
+     ],
+     "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/traktor/1.1.0",
+     "changelog": "1.1.0 (plugins API 2.1, app 0.10.0): typed search fields (tk_bpm>=120, tk_played:last:30d, tk_key:8A), Show Traktor info in the app's dialog, columns redraw after a reload, ordered playlists (a # column), and the reload is a declared job the agent can start or cancel.\n1.0.0: playlists, history, BPM, key, rating, play count, last played and cue points from collection.nml, read-only."
+    }
+   ],
+   "homepage": "https://github.com/komposing/T8Kompanion"
+  }
+ ]
+}

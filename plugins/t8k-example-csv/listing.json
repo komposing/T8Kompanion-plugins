@@ -1,0 +1,8 @@
+{
+ "author": "komposing",
+ "homepage": "https://github.com/komposing/T8Kompanion/blob/main/docs/plugins.md",
+ "tags": ["example", "export"],
+ "versions": {
+  "1.0.0": {"min_app_version": "0.8.0", "changelog": "1.0.0: the v1 example's Export selection to CSV as a v2 row action (writes selection.csv to the plugin's data folder)."}
+ }
+}

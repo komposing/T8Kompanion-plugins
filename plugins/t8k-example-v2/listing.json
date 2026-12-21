@@ -1,0 +1,8 @@
+{
+ "author": "komposing",
+ "homepage": "https://github.com/komposing/T8Kompanion/blob/main/docs/plugins.md",
+ "tags": ["example", "developer"],
+ "versions": {
+  "1.0.0": {"min_app_version": "0.8.0", "changelog": "1.0.0: proves every v2 extension point (row action, column, filter, search field, data source, background job, settings, event hook)."}
+ }
+}

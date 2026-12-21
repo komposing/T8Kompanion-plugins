@@ -1,0 +1,2 @@
+# Plugin files are pinned by sha256 in index.json: never convert line endings.
+* -text
