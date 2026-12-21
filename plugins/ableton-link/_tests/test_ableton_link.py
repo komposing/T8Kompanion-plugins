@@ -5,6 +5,7 @@ changes, readouts) with a fake app API. No app, no Carabiner, no network beyond 
 Run: python -m pytest plugins/ableton-link/_tests
 """
 import importlib.util
+import json
 import os
 import socket
 import sys
@@ -291,10 +292,15 @@ class FakePlayer:
 
 
 class FakeApi:
-    def __init__(self, settings=None):
+    def __init__(self, settings=None, data_dir=None, library=None, nml_path=None):
         import logging
+        import tempfile
+        self.data_dir = data_dir or tempfile.mkdtemp()
+        self.library = library or []
+        self.nml_path = nml_path
         self.settings = {"follow": True, "quantum": 4, "latency_ms": 0, "max_rate_change": 16, "grid_offset_ms": 0,
-                         "fps": 25, "keep_pitch": True, "host": "127.0.0.1", "port": 17000, **(settings or {})}
+                         "fps": 25, "keep_pitch": True, "host": "127.0.0.1", "port": 17000,
+                         "use_traktor": bool(nml_path), "traktor_collection": nml_path or "", **(settings or {})}
         self.player = FakePlayer()
         self.log = logging.getLogger("test.link")
         self.rows = {"/a.mp3": {"bpm": "124"}, "/b.mp3": {"bpm": "100"}, "/c.mp3": {"bpm": ""}}
@@ -302,6 +308,17 @@ class FakeApi:
 
     def track(self, path):
         return self.rows.get(path)
+
+    def tracks(self, **kw):
+        return list(self.library)
+
+    def allowed_path(self, path):
+        return bool(self.nml_path) and os.path.abspath(path) == os.path.abspath(self.nml_path)
+
+    def open_file(self, path, mode="r"):
+        if not self.allowed_path(path):
+            raise PermissionError(path)
+        return open(path, mode)
 
     def refresh_columns(self, *a):
         self.refreshed += 1
@@ -378,7 +395,7 @@ def test_gate_starts_on_the_next_bar_at_the_link_tempo():
     assert g["at"] - clock.t >= mod.MIN_LEAD_S
     assert g["position_ms"] == tm.snap_start(4900, 124, 4, 0) == 5806
     assert ("rate", round(128 / 124, 6)) in api.player.calls and ("pitch", True) in api.player.calls
-    assert "Following: 124 BPM at +3.23%" == f.note
+    assert "Following: 124.000 BPM (BPM tag) at +3.23%" == f.note
 
 
 def test_gate_with_latency_out_of_range_no_bpm_not_ready_and_off():
@@ -448,7 +465,7 @@ def test_readouts_column_dialog_and_registration():
     f = mod._follower
     assert client.started == 1 and api.player.gate == f.gate
     assert {e for e, _ in api.hooks} == {"player_state", "player_track"}
-    assert [m[0] for m in api.menu] == ["Ableton Link…", "Ableton Link: follow on/off"]
+    assert [m[0] for m in api.menu] == ["Ableton Link…", "Ableton Link: follow on/off", "Ableton Link: nudge this track…"]
     r = f.readouts()
     assert r["position"] == "1.3.00" and r["timecode"] == "00:00:01:00" and r["timecode_from"] == "Link bar 1"
     assert "120.00 BPM · 2 peer(s) · 1.3.00" in f.readout_line()
@@ -490,3 +507,95 @@ def test_badge_text_states_and_app_without_badges():
     assert sent[-1] == ("LINK ✕", "warn")
     del api.player.set_badge                                  # app 0.13.0: no badge, no error
     f.update_badge(force=True)
+
+
+# 1.1.0: Traktor beat grids and nudges ---------------------------------------------------------------
+
+NML = """<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<NML VERSION="20"><HEAD COMPANY="www.native-instruments.com" PROGRAM="Traktor"></HEAD>
+<COLLECTION ENTRIES="3">
+<ENTRY TITLE="Gridded" ARTIST="A"><LOCATION DIR="/:Music/:" FILE="a.mp3" VOLUME="C:"></LOCATION>
+<INFO PLAYTIME="300" FILESIZE="7000"></INFO><TEMPO BPM="123.998001" BPM_QUALITY="100.000000"></TEMPO>
+<CUE_V2 NAME="AutoGrid" TYPE="4" START="312.5" LEN="0" REPEATS="-1" HOTCUE="0"></CUE_V2>
+<CUE_V2 NAME="n.n." TYPE="0" START="60000" LEN="0" REPEATS="-1" HOTCUE="1"></CUE_V2></ENTRY>
+<ENTRY TITLE="BPM only" ARTIST="B"><LOCATION DIR="/:Music/:" FILE="b.mp3" VOLUME="C:"></LOCATION>
+<INFO PLAYTIME="200"></INFO><TEMPO BPM="127.5"></TEMPO></ENTRY>
+<ENTRY TITLE="Elsewhere" ARTIST="C"><LOCATION DIR="/:Other/:" FILE="zzz.mp3" VOLUME="D:"></LOCATION>
+<TEMPO BPM="140"></TEMPO><CUE_V2 TYPE="4" START="10"></CUE_V2></ENTRY>
+</COLLECTION></NML>"""
+
+
+def _grid_follower(mod, tmp_path, nml_text=NML, **kw):
+    nml_path = tmp_path / "collection.nml"
+    nml_path.write_text(nml_text, encoding="utf-8")
+    lib = [{"path": "/a.mp3", "size": 7000 * 1024, "duration_s": 300}, {"path": "/b.mp3", "duration_s": 200}, {"path": "/c.mp3"}]
+    api = FakeApi(library=lib, nml_path=str(nml_path), data_dir=str(tmp_path / "data"))
+    os.makedirs(api.data_dir, exist_ok=True)
+    api.rows = {"/a.mp3": {"bpm": "124"}, "/b.mp3": {"bpm": "128"}, "/c.mp3": {"bpm": "125"}}
+    client = FakeClient(**kw)
+    clock = Clock(1000.0)
+    f = mod.LinkFollower(api, client_factory=lambda **k: client, clock=clock)
+    f.client = client
+    return f, api, client, clock
+
+
+def test_traktor_grid_is_read_matched_and_used_by_the_gate(tmp_path):
+    mod = load_plugin()
+    f, api, client, clock = _grid_follower(mod, tmp_path)
+    assert "3 in" not in f.grids.status
+    st = f.grids.refresh(force=True)
+    assert st.startswith("Traktor grids: 1 gridded, 2 with BPM, of 3"), st   # zzz.mp3 is not in the library
+    g = f.grids.grid("/a.mp3", api.rows["/a.mp3"])
+    assert g["bpm"] == pytest.approx(123.998001) and g["anchor_ms"] == 312.5 and g["source"] == "Traktor grid"
+    g = f.grids.grid("/b.mp3", api.rows["/b.mp3"])
+    assert g["bpm"] == 127.5 and g["anchor_ms"] == 0 and g["source"] == "Traktor BPM"
+    assert f.grids.grid("/c.mp3", api.rows["/c.mp3"])["source"] == "BPM tag"
+    out = f.gate(0, "/a.mp3")
+    assert out["position_ms"] == 312                                # beat 1 of Traktor's grid, not 0
+    assert f.anchor["track_bpm"] == pytest.approx(123.998001)
+    assert f.anchor["rate"] == pytest.approx(128 / 123.998001)       # exact BPM: no slow drift
+    assert "Traktor grid" in f.note
+    bar = 4 * 60000 / 123.998001
+    out = f.gate(20000, "/a.mp3")                                    # mid-track: the nearest grid bar
+    assert (out["position_ms"] - 312.5) / bar == pytest.approx(round((20000 - 312.5) / bar), abs=0.001)
+
+
+def test_nudges_are_saved_per_track_and_applied_live(tmp_path):
+    mod = load_plugin()
+    f, api, client, clock = _grid_follower(mod, tmp_path)
+    f.grids.refresh(force=True)
+    assert f.nudge(shift_ms=10).startswith("Start a track first")
+    f.gate(0, "/a.mp3")
+    api.player._state = "playing"
+    api.player._pos = 1000
+    msg = f.nudge(shift_ms=10)
+    assert msg == "Nudge for this track: +10 ms" and ("seek", 1010) in api.player.calls
+    f.nudge(shift_ms=10)
+    msg = f.nudge(bpm_adjust=-0.01)
+    assert msg == "Nudge for this track: +20 ms, -0.01 BPM"
+    assert f.anchor["track_bpm"] == pytest.approx(123.988001)
+    assert f.anchor["rate"] == pytest.approx(128 / 123.988001) and api.player.calls[-1][0] == "rate"
+    with open(os.path.join(api.data_dir, "nudges.json"), encoding="utf-8") as fh:
+        assert json.load(fh) == {"/a.mp3": {"shift_ms": 20.0, "bpm_adjust": -0.01}}
+    g2 = mod.LinkFollower(api, client_factory=lambda **k: client, clock=clock)   # next session: remembered
+    g2.client = client
+    g2.grids.refresh(force=True)
+    out = g2.gate(0, "/a.mp3")
+    assert out["position_ms"] == 312 + 20 and g2.anchor["track_bpm"] == pytest.approx(123.988001)
+    assert "Traktor grid + nudge" in g2.note
+    assert f.nudge(reset=True) == "Nudge for this track: none"
+    with open(os.path.join(api.data_dir, "nudges.json"), encoding="utf-8") as fh:
+        assert json.load(fh) == {}
+
+
+def test_a_broken_or_forbidden_collection_never_stops_the_plugin(tmp_path):
+    mod = load_plugin()
+    f, api, client, clock = _grid_follower(mod, tmp_path, nml_text="<NML><COLLECTION><ENTRY")
+    assert f.grids.refresh(force=True).startswith("Traktor grids: NMLError")
+    assert f.gate(0, "/a.mp3")["position_ms"] == 0 and "BPM tag" in f.note     # falls back to the tag
+    api.nml_path = None                                                        # outside the allowed folders
+    f.grids.request()
+    assert "outside the folders" in f.grids.refresh()
+    bomb = '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><NML></NML>'
+    f2, *_ = _grid_follower(mod, tmp_path / "x" if (tmp_path / "x").mkdir() is None else tmp_path, nml_text=bomb)
+    assert "NMLRefused" in f2.grids.refresh(force=True)
