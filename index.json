@@ -1,6 +1,6 @@
 {
  "protocol": "t8k.plugin_index/1",
- "generated_at": "2026-12-21T18:11:54Z",
+ "generated_at": "2026-12-21T18:27:50Z",
  "plugins": [
   {
    "id": "ableton-link",
@@ -308,6 +308,65 @@
     }
    ],
    "homepage": "https://github.com/komposing/T8Kompanion"
+  },
+  {
+   "id": "traktor_backup",
+   "name": "Traktor Settings Backup",
+   "description": "Backs up Traktor settings and controller mapping files (.tsi, append-only list, a copy per new or changed file) and custom S8 QML files (versioned on change) into the plugin's data folder. Reads only; never changes Traktor's files.",
+   "author": "komposing",
+   "tags": [
+    "traktor",
+    "backup",
+    "mapping",
+    "s8",
+    "qml"
+   ],
+   "versions": [
+    {
+     "version": "0.2.0",
+     "api_version": "2",
+     "min_app_version": "0.10.0",
+     "reviewed": true,
+     "permissions": {
+      "read_library": false,
+      "write_tags": false,
+      "network": false,
+      "filesystem": [
+       "~/Documents/Native Instruments",
+       "~/OneDrive/Documents/Native Instruments",
+       "C:/Program Files/Native Instruments",
+       "/Applications/Native Instruments"
+      ]
+     },
+     "files": [
+      {
+       "path": "LICENSE",
+       "sha256": "dbfc7737347cbea4c7b4c382fc4f730498e9b625699e324755265855acdbf481",
+       "size": 1245
+      },
+      {
+       "path": "README.md",
+       "sha256": "62ae5ed889ac0907d23e107cf6867cdd9d47a8c00eb9d2f58dc3da1de5379a71",
+       "size": 1651
+      },
+      {
+       "path": "plugin.json",
+       "sha256": "2dcfe5f7063a629c47084e1b51a673c1ba4ef01564677ea4e341e6ce3a265ca5",
+       "size": 1786
+      },
+      {
+       "path": "plugin.py",
+       "sha256": "716e1d5de2ba95662378c05897d7227215050c67b6db6e9c66f9f5211c71c4e2",
+       "size": 7161
+      }
+     ],
+     "download_base": "https://raw.githubusercontent.com/komposing/T8Kompanion-plugins/main/plugins/traktor_backup/0.2.0",
+     "changelog": "0.2.0 (first Marketplace version; replaces the in-app draft 0.1.0): reads S8 QML files from Traktor's program folder (new permission: C:/Program Files/Native Instruments, or /Applications/Native Instruments on macOS), which is now the default; files are read only inside the plugin's folders, whatever the glob settings say; a mapping file is copied again whenever its content changes (0.1.0 kept only the first copy). Existing backups in the data folder are kept.",
+     "reviewer": "Placeholder (dummy key)",
+     "reviewed_at": "2026-12-21"
+    }
+   ],
+   "homepage": "https://github.com/komposing/T8Kompanion-plugins/tree/main/plugins/traktor_backup"
   },
   {
    "id": "traktor_post_draft",
