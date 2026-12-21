@@ -1,0 +1,17 @@
+{
+ "author": "komposing",
+ "homepage": "https://github.com/komposing/T8Kompanion-plugins/tree/main/plugins/traktor_post_draft",
+ "tags": [
+  "traktor",
+  "social",
+  "draft",
+  "dj",
+  "recordings"
+ ],
+ "versions": {
+  "0.1.0": {
+   "min_app_version": "0.10.0",
+   "changelog": "0.1.0 (plugins API 2.1, app 0.10.0): drafts a social post when a Traktor recording finishes, from the matching history session's tracks (play order), with genre and comment from your library as flavour. Shown in a dialog and saved in the plugin's data folder; never posts. Plugins menu: Draft post from last session, Check recordings now; row menu: Draft post from selection; declared watch job."
+  }
+ }
+}
